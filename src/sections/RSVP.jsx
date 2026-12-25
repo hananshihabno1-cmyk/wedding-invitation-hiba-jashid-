@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Edit3, Loader2, Minus, Plus, Ticket, AlertCircle } from 'lucide-react';
+import { Check, Loader2, Minus, Plus, Ticket, AlertCircle } from 'lucide-react';
 import RevealOnScroll from '../components/RevealOnScroll';
 import LuxuryButton from '../components/LuxuryButton';
 import TicketModal from '../components/TicketModal';
@@ -12,22 +12,25 @@ export default function RSVP() {
   const [attending, setAttending] = useState(null); // true | false | null
   const [fullName, setFullName] = useState('');
   const [memberCount, setMemberCount] = useState(1);
-  const [message, setMessage] = useState('');
+  const [declineReason, setDeclineReason] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [savedRecord, setSavedRecord] = useState(null); // { id, editToken, persisted, attending, fullName, memberCount, message }
-  const [isEditing, setIsEditing] = useState(false);
+  const [savedRecord, setSavedRecord] = useState(null); // { attending, fullName, memberCount }
   const [ticketOpen, setTicketOpen] = useState(false);
+
+  // Synchronous ref guard prevents rapid double-tap duplicate inserts
+  const inFlightRef = useRef(false);
 
   const adjustMembers = (delta) => {
     setMemberCount((prev) =>
-      Math.max(1, Math.min(RSVP_CONFIG.maxMembers, prev + delta)),
+      Math.max(1, Math.min(RSVP_CONFIG.maxMembers, Number(prev || 1) + delta)),
     );
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (inFlightRef.current || savedRecord) return;
     setError('');
 
     if (attending === null) {
@@ -41,90 +44,58 @@ export default function RSVP() {
       return;
     }
 
-    const safeCount = attending ? Math.max(1, Math.min(RSVP_CONFIG.maxMembers, Number(memberCount) || 0)) : 0;
-    if (attending && (!Number.isInteger(safeCount) || safeCount < 1)) {
-      setError('Please enter a valid number of attending members.');
+    const parsedCount = Number(memberCount);
+    if (
+      attending &&
+      (!Number.isInteger(parsedCount) || parsedCount < 1 || parsedCount > RSVP_CONFIG.maxMembers)
+    ) {
+      setError(`Please enter a valid number of attending members (1–${RSVP_CONFIG.maxMembers}).`);
       return;
     }
 
+    if (!isSupabaseConfigured || !supabase) {
+      setError('RSVP service is currently unavailable. Please configure Supabase credentials.');
+      return;
+    }
+
+    const finalMemberCount = attending ? parsedCount : 0;
+    const finalDeclineReason = attending ? null : declineReason.trim() || null;
+
+    inFlightRef.current = true;
     setSubmitting(true);
+
     try {
-      if (!isSupabaseConfigured || !supabase) {
-        // Honest unconfigured state — never pretend the response was saved permanently.
-        setSavedRecord({
-          id: null,
-          editToken: null,
-          persisted: false,
-          attending,
-          fullName: trimmedName,
-          memberCount: safeCount,
-          message: message.trim(),
-        });
-        setIsEditing(false);
-        if (attending) setTicketOpen(true);
-        return;
+      // Do NOT chain .select() — public RSVP SELECT access is intentionally restricted by RLS.
+      const { error: insertError } = await supabase.from('rsvps').insert({
+        guest_name: trimmedName,
+        attending,
+        member_count: finalMemberCount,
+        decline_reason: finalDeclineReason,
+      });
+
+      if (insertError) {
+        throw new Error(insertError.message || 'Unable to save your RSVP right now.');
       }
 
-      if (savedRecord?.id && savedRecord?.editToken) {
-        const { data: updated, error: rpcError } = await supabase.rpc(
-          'update_rsvp_response',
-          {
-            p_id: savedRecord.id,
-            p_edit_token: savedRecord.editToken,
-            p_guest_name: trimmedName,
-            p_attending: attending,
-            p_member_count: safeCount,
-            p_message: message.trim() || null,
-          },
-        );
-        if (rpcError || !updated) {
-          throw new Error(rpcError?.message || 'Unable to update your RSVP right now.');
-        }
-        setSavedRecord({
-          ...savedRecord,
-          persisted: true,
-          attending,
-          fullName: trimmedName,
-          memberCount: safeCount,
-          message: message.trim(),
-        });
-      } else {
-        const { data, error: rpcError } = await supabase.rpc('submit_rsvp_response', {
-          p_guest_name: trimmedName,
-          p_attending: attending,
-          p_member_count: safeCount,
-          p_message: message.trim() || null,
-        });
-        if (rpcError) {
-          throw new Error(rpcError.message || 'Unable to save your RSVP right now.');
-        }
-        const row = Array.isArray(data) ? data[0] : data;
-        setSavedRecord({
-          id: row?.id || null,
-          editToken: row?.edit_token || null,
-          persisted: true,
-          attending,
-          fullName: trimmedName,
-          memberCount: safeCount,
-          message: message.trim(),
-        });
-      }
+      setSavedRecord({
+        attending,
+        fullName: trimmedName,
+        memberCount: finalMemberCount,
+      });
 
-      setIsEditing(false);
-      if (attending) setTicketOpen(true);
+      // Show animated confirmation ticket modal only after successful submission
+      if (attending) {
+        setTicketOpen(true);
+      }
     } catch (err) {
-      setError(err.message || 'Something went wrong while submitting your response.');
+      setError(err?.message || 'Something went wrong while submitting your response.');
+      inFlightRef.current = false;
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleEdit = () => {
-    setIsEditing(true);
-    setError('');
-  };
-
-  const showForm = !savedRecord || isEditing;
+  const showForm = !savedRecord;
 
   return (
     <section
@@ -162,9 +133,10 @@ export default function RSVP() {
                 <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#b8904d]/45 bg-[#f6ece2] px-3.5 py-3 text-left text-[13px] leading-snug text-[#6b3a3e]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b8904d]" aria-hidden />
                   <span>
-                    Supabase backend is not configured yet. Add <code className="font-mono text-[11px]">VITE_SUPABASE_URL</code> and{' '}
-                    <code className="font-mono text-[11px]">VITE_SUPABASE_ANON_KEY</code> to save responses permanently.
-                    Submitting now previews tickets without saving to a database.
+                    Supabase backend is not configured. Add{' '}
+                    <code className="font-mono text-[11px]">VITE_SUPABASE_URL</code> and{' '}
+                    <code className="font-mono text-[11px]">VITE_SUPABASE_PUBLISHABLE_KEY</code> to
+                    enable RSVP submissions.
                   </span>
                 </div>
               )}
@@ -189,12 +161,13 @@ export default function RSVP() {
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <button
                           type="button"
+                          disabled={submitting}
                           onClick={() => {
                             setAttending(true);
                             setError('');
                           }}
                           aria-pressed={attending === true}
-                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-sm font-semibold uppercase tracking-[0.18em] transition touch-manipulation ${
+                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-sm font-semibold uppercase tracking-[0.18em] transition touch-manipulation disabled:opacity-55 ${
                             attending === true
                               ? 'border-[#5c1a2e] bg-[#5c1a2e] text-[#faf3eb] shadow-md'
                               : 'border-[#5c1a2e]/25 bg-[#faf3eb]/70 text-[#4a1723] hover:border-[#5c1a2e]/55'
@@ -204,12 +177,13 @@ export default function RSVP() {
                         </button>
                         <button
                           type="button"
+                          disabled={submitting}
                           onClick={() => {
                             setAttending(false);
                             setError('');
                           }}
                           aria-pressed={attending === false}
-                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-sm font-semibold uppercase tracking-[0.18em] transition touch-manipulation ${
+                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-sm font-semibold uppercase tracking-[0.18em] transition touch-manipulation disabled:opacity-55 ${
                             attending === false
                               ? 'border-[#5c1a2e] bg-[#4a1723] text-[#faf3eb] shadow-md'
                               : 'border-[#5c1a2e]/25 bg-[#faf3eb]/70 text-[#4a1723] hover:border-[#5c1a2e]/55'
@@ -246,6 +220,7 @@ export default function RSVP() {
                               placeholder="Enter your full name"
                               maxLength={120}
                               autoComplete="name"
+                              disabled={submitting}
                               className="vintage-input"
                               required
                             />
@@ -262,7 +237,7 @@ export default function RSVP() {
                               <button
                                 type="button"
                                 onClick={() => adjustMembers(-1)}
-                                disabled={memberCount <= 1}
+                                disabled={submitting || memberCount <= 1}
                                 aria-label="Decrease member count"
                                 className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#5c1a2e]/25 bg-[#faf3eb] text-[#4a1723] transition hover:border-[#5c1a2e]/60 disabled:opacity-40 touch-manipulation"
                               >
@@ -274,10 +249,17 @@ export default function RSVP() {
                                 min={1}
                                 max={RSVP_CONFIG.maxMembers}
                                 value={memberCount}
+                                disabled={submitting}
                                 onChange={(e) => {
-                                  const val = parseInt(e.target.value, 10);
-                                  if (Number.isNaN(val)) setMemberCount('');
-                                  else setMemberCount(Math.max(1, Math.min(RSVP_CONFIG.maxMembers, val)));
+                                  const raw = e.target.value;
+                                  if (raw === '') {
+                                    setMemberCount('');
+                                    return;
+                                  }
+                                  const val = parseInt(raw, 10);
+                                  if (!Number.isNaN(val)) {
+                                    setMemberCount(Math.max(1, Math.min(RSVP_CONFIG.maxMembers, val)));
+                                  }
                                 }}
                                 className="vintage-input text-center font-semibold tabular-nums"
                                 required
@@ -285,7 +267,7 @@ export default function RSVP() {
                               <button
                                 type="button"
                                 onClick={() => adjustMembers(1)}
-                                disabled={memberCount >= RSVP_CONFIG.maxMembers}
+                                disabled={submitting || memberCount >= RSVP_CONFIG.maxMembers}
                                 aria-label="Increase member count"
                                 className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#5c1a2e]/25 bg-[#faf3eb] text-[#4a1723] transition hover:border-[#5c1a2e]/60 disabled:opacity-40 touch-manipulation"
                               >
@@ -320,6 +302,7 @@ export default function RSVP() {
                               placeholder="Enter your full name"
                               maxLength={120}
                               autoComplete="name"
+                              disabled={submitting}
                               className="vintage-input"
                               required
                             />
@@ -335,10 +318,11 @@ export default function RSVP() {
                             <textarea
                               id="rsvp-decline-msg"
                               rows={3}
-                              value={message}
-                              onChange={(e) => setMessage(e.target.value)}
+                              value={declineReason}
+                              onChange={(e) => setDeclineReason(e.target.value)}
                               placeholder="Share a warm note or reason if you wish..."
                               maxLength={600}
+                              disabled={submitting}
                               className="vintage-input resize-none"
                             />
                           </div>
@@ -353,14 +337,16 @@ export default function RSVP() {
                     )}
 
                     <div className="pt-2 text-center">
-                      <LuxuryButton type="submit" disabled={submitting || attending === null} className="w-full sm:w-auto">
+                      <LuxuryButton
+                        type="submit"
+                        disabled={submitting || attending === null || !isSupabaseConfigured}
+                        className="w-full sm:w-auto"
+                      >
                         {submitting ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                             Sending...
                           </>
-                        ) : isEditing ? (
-                          'Update Response'
                         ) : attending === false ? (
                           'Send Response'
                         ) : (
@@ -378,9 +364,14 @@ export default function RSVP() {
                     transition={{ duration: 0.35, ease: EASE_LUXURY }}
                     className="space-y-4 text-center"
                   >
-                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#b8904d]/50 bg-[#f1dfd6] text-[#5c1a2e]">
+                    <motion.span
+                      initial={{ scale: 0.7, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.4, ease: EASE_LUXURY }}
+                      className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#b8904d]/50 bg-[#f1dfd6] text-[#5c1a2e]"
+                    >
                       <Check className="h-5 w-5" strokeWidth={2} aria-hidden />
-                    </span>
+                    </motion.span>
 
                     <h3 className="font-serif text-2xl font-semibold text-[#4a1723]">
                       {savedRecord.attending
@@ -390,31 +381,27 @@ export default function RSVP() {
 
                     <p className="font-serif text-[15px] leading-relaxed text-[#6b3a3e]">
                       {savedRecord.attending
-                        ? `Your response for ${savedRecord.memberCount} ${
-                            savedRecord.memberCount === 1 ? 'guest' : 'guests'
-                          } has been ${savedRecord.persisted ? 'saved' : 'prepared for preview'}.`
-                        : `Your regrets have been ${savedRecord.persisted ? 'saved' : 'recorded for preview'}. Thank you for letting us know.`}
+                        ? `Your RSVP has been confirmed for ${savedRecord.memberCount} ${
+                            savedRecord.memberCount === 1 ? 'attendee' : 'attendees'
+                          }.`
+                        : 'Your response has been recorded. Thank you for letting us know.'}
                     </p>
 
-                    {!savedRecord.persisted && (
-                      <p className="font-serif text-xs italic text-[#8a5b44]">
-                        Note: Not stored permanently until Supabase credentials are connected.
-                      </p>
+                    {savedRecord.attending && (
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[#b8904d]/40 bg-[#f6ece2] px-4 py-1.5 font-serif text-xs font-semibold uppercase tracking-[0.2em] text-[#4a1723]">
+                        Confirmed Attendees: {savedRecord.memberCount}
+                      </div>
                     )}
 
-                    <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
-                      {savedRecord.attending && (
+                    {savedRecord.attending && (
+                      <div className="pt-2">
                         <LuxuryButton type="button" onClick={() => setTicketOpen(true)}>
                           <Ticket className="h-4 w-4" strokeWidth={1.7} aria-hidden />
                           View {savedRecord.memberCount}{' '}
                           {savedRecord.memberCount === 1 ? 'Ticket' : 'Tickets'}
                         </LuxuryButton>
-                      )}
-                      <LuxuryButton type="button" variant="outline" onClick={handleEdit}>
-                        <Edit3 className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden />
-                        Edit Response
-                      </LuxuryButton>
-                    </div>
+                      </div>
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -423,13 +410,15 @@ export default function RSVP() {
         </RevealOnScroll>
       </div>
 
-      <TicketModal
-        open={ticketOpen}
-        onClose={() => setTicketOpen(false)}
-        guestName={savedRecord?.fullName || fullName}
-        memberCount={savedRecord?.memberCount || memberCount}
-        isPreview={savedRecord ? !savedRecord.persisted : !isSupabaseConfigured}
-      />
+      {savedRecord?.attending && (
+        <TicketModal
+          open={ticketOpen}
+          onClose={() => setTicketOpen(false)}
+          guestName={savedRecord.fullName}
+          memberCount={savedRecord.memberCount}
+          isPreview={false}
+        />
+      )}
     </section>
   );
 }
