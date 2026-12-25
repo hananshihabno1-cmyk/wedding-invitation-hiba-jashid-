@@ -15,4 +15,18 @@ export const ASSETS = {
   trailer: '/video/trailer.mp4',
 };
 
+/**
+ * letter.webp is 941×1672. The printed flap seal sits slightly right and below
+ * image center with desk-perspective foreshortening and a slight CCW tilt.
+ */
+export const ENVELOPE = {
+  width: 941,
+  height: 1672,
+  sealX: 52.5,
+  sealY: 54.4,
+  sealSize: 26.6,
+  sealScaleY: 0.85,
+  sealRotate: -5.5,
+};
+
 export const EASE_LUXURY = [0.22, 1, 0.36, 1];

@@ -11,6 +11,7 @@ import WishesWall from './sections/WishesWall';
 import Ending from './sections/Ending';
 import ScrollIndicator from './components/ScrollIndicator';
 import SubtleParticles from './components/SubtleParticles';
+import AudioControl from './components/AudioControl';
 import { useOpeningFlow } from './hooks/useOpeningFlow';
 import { useAmbientAudio } from './hooks/useAmbientAudio';
 
@@ -24,7 +25,8 @@ export default function App() {
     isComplete,
   } = useOpeningFlow();
 
-  const { startPiano, playSealSound } = useAmbientAudio();
+  const { startFromGesture, markOpeningComplete, isMuted, toggleMute } =
+    useAmbientAudio();
   const [showScrollHint, setShowScrollHint] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
 
@@ -36,7 +38,8 @@ export default function App() {
   useEffect(() => {
     if (!isComplete) return;
     setShowScrollHint(true);
-  }, [isComplete]);
+    markOpeningComplete();
+  }, [isComplete, markOpeningComplete]);
 
   useEffect(() => {
     if (!showScrollHint || hasScrolled) return;
@@ -54,23 +57,21 @@ export default function App() {
 
   const handleSealTap = useCallback(() => {
     begin();
-    startPiano();
-  }, [begin, startPiano]);
+    startFromGesture();
+  }, [begin, startFromGesture]);
 
   const handlePhaseComplete = useCallback(
     (next) => {
       if (next === 'monogram') advanceToMonogram();
-      else if (next === 'breaking') {
-        advanceToBreaking();
-        playSealSound();
-      } else if (next === 'complete') complete();
+      else if (next === 'breaking') advanceToBreaking();
+      else if (next === 'complete') complete();
     },
-    [advanceToMonogram, advanceToBreaking, complete, playSealSound],
+    [advanceToMonogram, advanceToBreaking, complete],
   );
 
   return (
     <div className="relative min-h-[100dvh] luxury-gradient">
-      <SubtleParticles />
+      {isComplete && <SubtleParticles />}
 
       <Opening
         phase={phase}
@@ -103,6 +104,12 @@ export default function App() {
 
       <AnimatePresence>
         {showScrollHint && !hasScrolled && <ScrollIndicator key="scroll-hint" />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isComplete && (
+          <AudioControl key="audio-control" isMuted={isMuted} onToggle={toggleMute} />
+        )}
       </AnimatePresence>
     </div>
   );

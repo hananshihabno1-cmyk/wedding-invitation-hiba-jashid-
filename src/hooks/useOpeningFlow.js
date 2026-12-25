@@ -6,9 +6,8 @@ export function useOpeningFlow() {
   const [phase, setPhase] = useState(/** @type {OpeningPhase} */ ('waiting'));
 
   const begin = useCallback(() => {
-    if (phase !== 'waiting') return;
-    setPhase('approaching');
-  }, [phase]);
+    setPhase((p) => (p === 'waiting' ? 'breaking' : p));
+  }, []);
 
   const advanceToMonogram = useCallback(() => {
     setPhase((p) => (p === 'approaching' ? 'monogram' : p));
