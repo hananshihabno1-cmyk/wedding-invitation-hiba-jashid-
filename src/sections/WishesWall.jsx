@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import RevealOnScroll from '../components/RevealOnScroll';
 import LuxuryButton from '../components/LuxuryButton';
-import FloralDecor from '../components/FloralDecor';
 import { EASE_LUXURY } from '../utils/constants';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -203,20 +202,18 @@ export default function WishesWall() {
   return (
     <section
       id="wishes"
-      className="relative w-full overflow-hidden bg-[#f3e4da] py-20 sm:py-28"
+      className="relative w-full overflow-hidden bg-surface-burgundy py-22 sm:py-28"
     >
-      <FloralDecor position="top-right" className="w-24 opacity-45 sm:w-36 sm:opacity-60" />
-
       <div className="relative z-10 mx-auto max-w-5xl">
         <RevealOnScroll className="mb-10 px-4 text-center sm:mb-12 sm:px-6">
-          <p className="font-serif text-[11px] font-medium uppercase tracking-[0.34em] text-[#7c5347] sm:text-xs">
+          <p className="font-serif text-[12px] font-medium uppercase tracking-[0.32em] text-gold-light sm:text-[13px]">
             Blessings &amp; Prayers
           </p>
-          <h2 className="mt-2 font-script text-[clamp(2.7rem,11vw,3.8rem)] leading-tight text-[#4a1723]">
+          <h2 className="mt-2 font-script text-[clamp(2.9rem,12vw,4.2rem)] leading-tight text-cream">
             Wishes Wall
           </h2>
           <div
-            className="mx-auto mt-3 h-px w-20 bg-gradient-to-r from-transparent via-[#b8904d]/75 to-transparent"
+            className="mx-auto mt-3 h-px w-24 bg-gradient-to-r from-transparent via-gold-light/80 to-transparent"
             aria-hidden
           />
         </RevealOnScroll>
@@ -224,25 +221,25 @@ export default function WishesWall() {
         {/* Horizontal Swipeable Approved Wishes Carousel */}
         <RevealOnScroll delay={0.1} className="mb-12 sm:mb-14">
           {!isSupabaseConfigured ? (
-            <div className="mx-4 flex max-w-lg items-start gap-2.5 rounded-2xl border border-[#b8904d]/40 bg-[#fffcf7]/85 px-5 py-5 text-left text-sm leading-relaxed text-[#6b3a3e] shadow-sm sm:mx-auto">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b8904d]" aria-hidden />
+            <div className="mx-4 flex max-w-lg items-start gap-2.5 rounded-2xl border border-gold-light/40 bg-surface-card/85 px-5 py-5 text-left text-[15px] leading-relaxed text-champagne shadow-sm sm:mx-auto">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold-light" aria-hidden />
               <span>
                 Supabase backend is not configured. Add{' '}
-                <code className="font-mono text-xs">VITE_SUPABASE_URL</code> and{' '}
-                <code className="font-mono text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code> to load
+                <code className="font-mono text-xs text-cream">VITE_SUPABASE_URL</code> and{' '}
+                <code className="font-mono text-xs text-cream">VITE_SUPABASE_PUBLISHABLE_KEY</code> to load
                 and save wishes.
               </span>
             </div>
           ) : loading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-[#6b3a3e]">
-              <Loader2 className="h-5 w-5 animate-spin text-[#b8904d]" aria-hidden />
-              <span className="font-serif text-base italic">Loading wishes...</span>
+            <div className="flex items-center justify-center gap-2 py-12 text-champagne">
+              <Loader2 className="h-5 w-5 animate-spin text-gold-light" aria-hidden />
+              <span className="font-serif text-lg italic">Loading wishes...</span>
             </div>
           ) : loadError ? (
-            <p className="px-6 py-8 text-center font-serif text-sm text-[#8a1c32]">{loadError}</p>
+            <p className="px-6 py-8 text-center font-serif text-base text-[#f2b3a8]">{loadError}</p>
           ) : wishes.length === 0 ? (
             <div className="mx-auto max-w-md px-6 py-8 text-center">
-              <p className="font-serif text-base italic text-[#6b3a3e]">
+              <p className="font-serif text-lg italic text-champagne">
                 Be the first to leave a heartfelt blessing for Hiba &amp; Jashid.
               </p>
             </div>
@@ -256,7 +253,7 @@ export default function WishesWall() {
                     onClick={() => scrollToCard(activeIndex - 1)}
                     disabled={activeIndex <= 0}
                     aria-label="Previous wish"
-                    className="absolute top-1/2 left-2 z-20 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#b8904d]/45 bg-[#fffcf7]/92 text-[#4a1723] shadow-md transition hover:border-[#5c1a2e]/50 hover:bg-white disabled:opacity-35 disabled:cursor-default sm:flex"
+                    className="absolute top-1/2 left-2 z-20 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gold-light/55 bg-surface-deep/92 text-cream shadow-md transition hover:border-champagne hover:bg-burgundy disabled:opacity-35 disabled:cursor-default sm:flex"
                   >
                     <ChevronLeft className="h-5 w-5" strokeWidth={1.6} aria-hidden />
                   </button>
@@ -265,7 +262,7 @@ export default function WishesWall() {
                     onClick={() => scrollToCard(activeIndex + 1)}
                     disabled={activeIndex >= wishes.length - 1}
                     aria-label="Next wish"
-                    className="absolute top-1/2 right-2 z-20 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#b8904d]/45 bg-[#fffcf7]/92 text-[#4a1723] shadow-md transition hover:border-[#5c1a2e]/50 hover:bg-white disabled:opacity-35 disabled:cursor-default sm:flex"
+                    className="absolute top-1/2 right-2 z-20 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-gold-light/55 bg-surface-deep/92 text-cream shadow-md transition hover:border-champagne hover:bg-burgundy disabled:opacity-35 disabled:cursor-default sm:flex"
                   >
                     <ChevronRight className="h-5 w-5" strokeWidth={1.6} aria-hidden />
                   </button>
@@ -286,17 +283,15 @@ export default function WishesWall() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45, ease: EASE_LUXURY }}
-                    className="relative flex h-[220px] w-[78vw] max-w-[320px] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#b8904d]/38 bg-[#fffcf7] px-6 py-5 shadow-[0_10px_28px_rgba(74,23,35,0.08)] sm:h-[228px] sm:w-[330px]"
+                    className="relative flex h-[232px] w-[78vw] max-w-[330px] shrink-0 snap-center flex-col justify-between rounded-2xl border border-gold-light/40 bg-surface-card/90 px-6 py-5 shadow-[0_12px_32px_rgba(13,8,9,0.38)] sm:h-[242px] sm:w-[340px]"
                   >
-                    {/* Delicate vintage inner stationery hairline */}
                     <span
-                      className="pointer-events-none absolute inset-1.5 rounded-[12px] border border-[#5c1a2e]/10"
+                      className="pointer-events-none absolute inset-1.5 rounded-[12px] border border-gold-light/14"
                       aria-hidden
                     />
 
-                    {/* Subtle decorative top corner accent */}
                     <span
-                      className="pointer-events-none absolute top-2.5 right-3 font-script text-2xl leading-none text-[#b8904d]/45"
+                      className="pointer-events-none absolute top-2.5 right-3 font-script text-2xl leading-none text-gold-light/45"
                       aria-hidden
                     >
                       &rdquo;
@@ -304,23 +299,23 @@ export default function WishesWall() {
 
                     <div className="relative z-10 flex min-h-0 flex-1 flex-col">
                       <span
-                        className="font-script text-3xl leading-[0.8] text-[#b8904d]/60"
+                        className="font-script text-3xl leading-[0.8] text-gold-light/65"
                         aria-hidden
                       >
                         &ldquo;
                       </span>
-                      <p className="mt-1.5 overflow-y-auto pr-1 font-serif text-[16.5px] italic leading-relaxed text-[#4a1723] scrollbar-hide sm:text-[17px]">
+                      <p className="mt-2 overflow-y-auto pr-1 font-serif text-[17.5px] italic leading-relaxed text-cream scrollbar-hide sm:text-[18.5px]">
                         {wish.message}
                       </p>
                     </div>
 
-                    <div className="relative z-10 mt-3 border-t border-[#b8904d]/25 pt-2.5">
+                    <div className="relative z-10 mt-3 border-t border-gold-light/25 pt-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate font-serif text-xs font-semibold uppercase tracking-[0.22em] text-[#7c5347]">
+                        <p className="truncate font-serif text-[13px] font-semibold uppercase tracking-[0.2em] text-gold-light">
                           &mdash; {wish.guest_name}
                         </p>
                         <span
-                          className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#b8904d]/60"
+                          className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold-light/70"
                           aria-hidden
                         />
                       </div>
@@ -351,13 +346,13 @@ export default function WishesWall() {
                         aria-current={isActive ? 'true' : undefined}
                         className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
                           isActive
-                            ? 'w-5 bg-[#5c1a2e]'
-                            : 'w-1.5 bg-[#b8904d]/45 hover:bg-[#5c1a2e]/50'
+                            ? 'w-5 bg-gold-light'
+                            : 'w-1.5 bg-champagne/35 hover:bg-gold-light/70'
                         }`}
                       />
                     );
                   })}
-                  <span className="ml-2 font-serif text-[11px] tracking-[0.18em] text-[#7c5347] tabular-nums">
+                  <span className="ml-2 font-serif text-[13px] tracking-[0.18em] text-champagne/85 tabular-nums">
                     {Math.min(activeIndex + 1, wishes.length)} / {wishes.length}
                   </span>
                 </div>
@@ -371,9 +366,9 @@ export default function WishesWall() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="mx-auto max-w-lg rounded-2xl border border-[#b8904d]/40 bg-[#fffcf7]/92 px-5 py-7 shadow-[0_12px_34px_rgba(74,23,35,0.07)] sm:px-8"
+            className="mx-auto max-w-lg rounded-2xl border border-gold-light/38 bg-surface-card/85 px-5 py-8 shadow-[0_14px_38px_rgba(13,8,9,0.4)] sm:px-8"
           >
-            <h3 className="mb-5 text-center font-serif text-xl font-semibold text-[#4a1723]">
+            <h3 className="mb-5 text-center font-serif text-2xl font-semibold text-cream">
               Leave a Blessing
             </h3>
 
@@ -381,7 +376,7 @@ export default function WishesWall() {
               <div>
                 <label
                   htmlFor="wish-name"
-                  className="mb-1.5 block font-serif text-xs font-semibold uppercase tracking-[0.22em] text-[#6b3a3e]"
+                  className="mb-1.5 block font-serif text-[12.5px] font-semibold uppercase tracking-[0.22em] text-gold-light"
                 >
                   Guest Name
                 </label>
@@ -401,7 +396,7 @@ export default function WishesWall() {
               <div>
                 <label
                   htmlFor="wish-message"
-                  className="mb-1.5 block font-serif text-xs font-semibold uppercase tracking-[0.22em] text-[#6b3a3e]"
+                  className="mb-1.5 block font-serif text-[12.5px] font-semibold uppercase tracking-[0.22em] text-gold-light"
                 >
                   Write Your Wishes
                 </label>
@@ -419,7 +414,7 @@ export default function WishesWall() {
               </div>
 
               {formError && (
-                <p role="alert" className="text-center font-serif text-sm font-medium text-[#8a1c32]">
+                <p role="alert" className="text-center font-serif text-[15px] font-medium text-[#f2b3a8]">
                   {formError}
                 </p>
               )}
@@ -432,18 +427,18 @@ export default function WishesWall() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.35, ease: EASE_LUXURY }}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-[#b8904d]/35 bg-[#f6ece2] px-4 py-2.5 text-center"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-gold-light/45 bg-surface-deep/75 px-4 py-2.5 text-center"
                   >
                     <motion.span
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ delay: 0.1, type: 'spring', stiffness: 320, damping: 20 }}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#5c1a2e] text-[#faf3eb]"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-light text-surface-deep"
                       aria-hidden
                     >
                       <Check className="h-3 w-3" strokeWidth={2.5} />
                     </motion.span>
-                    <span className="font-serif text-sm font-medium text-[#4a1723]">
+                    <span className="font-serif text-[15px] font-medium text-cream">
                       {formSuccess}
                     </span>
                   </motion.div>

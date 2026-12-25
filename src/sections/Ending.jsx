@@ -6,23 +6,24 @@ export default function Ending() {
   return (
     <footer
       id="ending"
-      className="relative w-full overflow-hidden bg-[#faf3eb] px-6 pt-20 pb-28 text-center sm:pt-24 sm:pb-32"
+      className="relative w-full overflow-hidden bg-surface-deep px-6 pt-22 pb-32 text-center sm:pt-26 sm:pb-36"
     >
-      <FloralDecor position="bottom-left" className="w-32 opacity-85 sm:w-44" />
-      <FloralDecor position="bottom-right" className="w-32 opacity-85 sm:w-44" />
+      {/* Subtle balanced closing floral framing */}
+      <FloralDecor position="bottom-left" className="w-24 opacity-50 sm:w-32 sm:opacity-60" />
+      <FloralDecor position="bottom-right" className="w-24 opacity-50 sm:w-32 sm:opacity-60" />
 
-      <RevealOnScroll className="relative z-10 mx-auto max-w-md">
-        <p className="font-serif text-lg italic leading-relaxed text-[#6b3a3e] sm:text-xl">
+      <RevealOnScroll className="relative z-10 mx-auto max-w-md pb-4">
+        <p className="font-serif text-xl italic leading-relaxed text-champagne sm:text-2xl">
           Awaiting your graceful presence.
         </p>
-        <p className="mt-4 font-script text-4xl text-[#4a1723] sm:text-5xl">
+        <p className="mt-4 font-script text-5xl text-cream sm:text-6xl">
           {COUPLE.bride.first} &amp; {COUPLE.groom.first}
         </p>
         <div
-          className="mx-auto my-4 h-px w-16 bg-gradient-to-r from-transparent via-[#b8904d]/75 to-transparent"
+          className="mx-auto my-5 h-px w-20 bg-gradient-to-r from-transparent via-gold-light/85 to-transparent"
           aria-hidden
         />
-        <p className="font-serif text-xs uppercase tracking-[0.3em] text-[#7c5347]">
+        <p className="font-serif text-sm uppercase tracking-[0.3em] text-gold-light">
           {WEDDING_DISPLAY.dateFull}
         </p>
       </RevealOnScroll>

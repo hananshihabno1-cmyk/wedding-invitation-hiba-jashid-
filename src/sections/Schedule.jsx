@@ -9,7 +9,6 @@ import {
   Utensils,
 } from 'lucide-react';
 import RevealOnScroll from '../components/RevealOnScroll';
-import FloralDecor from '../components/FloralDecor';
 import { SCHEDULE } from '../utils/constants';
 
 const ICONS = {
@@ -42,43 +41,38 @@ export default function Schedule() {
   return (
     <section
       id="schedule"
-      className="relative w-full overflow-hidden bg-[#f1dfd6] px-4 py-20 sm:px-6 sm:py-28"
+      className="relative w-full overflow-hidden bg-surface-burgundy px-4 py-22 sm:px-6 sm:py-28"
     >
-      <FloralDecor position="bottom-left" className="w-24 opacity-45 sm:w-36 sm:opacity-60" />
-
-      <div className="relative z-10 mx-auto max-w-xl">
+      <div className="relative z-10 mx-auto max-w-2xl">
         <RevealOnScroll className="mb-14 text-center sm:mb-16">
-          <p className="font-serif text-[11px] font-medium uppercase tracking-[0.34em] text-[#7c5347] sm:text-xs">
+          <p className="font-serif text-[12px] font-medium uppercase tracking-[0.32em] text-gold-light sm:text-[13px]">
             Order of Events
           </p>
-          <h2 className="mt-2 font-script text-[clamp(2.7rem,11vw,3.8rem)] leading-tight text-[#4a1723]">
+          <h2 className="mt-2 font-script text-[clamp(2.9rem,12vw,4.2rem)] leading-tight text-cream">
             Wedding Schedule
           </h2>
           <div
-            className="mx-auto mt-3 h-px w-20 bg-gradient-to-r from-transparent via-[#b8904d]/75 to-transparent"
+            className="mx-auto mt-3 h-px w-24 bg-gradient-to-r from-transparent via-gold-light/80 to-transparent"
             aria-hidden
           />
-          <p className="mt-3 font-serif text-xs italic text-[#7c5347]/85 sm:text-sm">
+          <p className="mt-4 font-serif text-[14.5px] italic text-champagne/82 sm:text-[15.5px]">
             Sample timings — final event schedule will be confirmed closer to the day.
           </p>
         </RevealOnScroll>
 
-        {/* Elegant vertical timeline matching reference rhythm (time left, event right) */}
+        {/* Clean vertical timeline (generous left/right clearance at every mobile width) */}
         <div ref={railRef} className="relative py-2">
-          {/* Base rail */}
           <div
-            className="absolute top-0 bottom-0 left-[38%] w-px -translate-x-1/2 bg-[#b8904d]/35 sm:left-[40%]"
+            className="absolute top-0 bottom-0 left-[38%] w-px -translate-x-1/2 bg-gold-light/30 sm:left-[40%]"
             aria-hidden
           />
-          {/* Scroll fill */}
           <motion.div
-            className="absolute top-0 bottom-0 left-[38%] w-[1.5px] -translate-x-1/2 origin-top bg-gradient-to-b from-[#b8904d] to-[#5c1a2e] sm:left-[40%]"
+            className="absolute top-0 bottom-0 left-[38%] w-[1.5px] -translate-x-1/2 origin-top bg-gradient-to-b from-gold-light to-champagne sm:left-[40%]"
             style={{ scaleY: progress }}
             aria-hidden
           />
-          {/* Traveling burgundy rose-dot marker */}
           <motion.span
-            className="pointer-events-none absolute left-[38%] z-20 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#faf3eb] bg-[#5c1a2e] shadow-[0_0_0_3px_rgba(184,144,77,0.35)] sm:left-[40%]"
+            className="pointer-events-none absolute left-[38%] z-20 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface-burgundy bg-gold-light shadow-[0_0_0_3px_rgba(212,175,106,0.3)] sm:left-[40%]"
             style={{ top: markerTop }}
             aria-hidden
           />
@@ -91,25 +85,30 @@ export default function Schedule() {
                   key={item.id}
                   className="relative grid grid-cols-[38%_62%] items-center sm:grid-cols-[40%_60%]"
                 >
-                  {/* Timestamp (left) */}
-                  <RevealOnScroll direction="left" delay={Math.min(i * 0.05, 0.25)} className="pr-5 text-right sm:pr-8">
-                    <span className="font-serif text-base font-semibold tracking-[0.06em] text-[#4a1723] tabular-nums sm:text-xl">
+                  <RevealOnScroll
+                    direction="left"
+                    delay={Math.min(i * 0.05, 0.25)}
+                    className="pr-5 text-right sm:pr-8"
+                  >
+                    <span className="font-serif text-[17px] font-semibold tracking-[0.04em] text-gold-light tabular-nums sm:text-[22px]">
                       {item.time}
                     </span>
                   </RevealOnScroll>
 
-                  {/* Tiny static hairline tick */}
                   <span
-                    className="absolute left-[38%] h-2 w-2 -translate-x-1/2 rounded-full border border-[#b8904d]/75 bg-[#f1dfd6] sm:left-[40%]"
+                    className="absolute left-[38%] h-2 w-2 -translate-x-1/2 rounded-full border border-gold-light/85 bg-surface-burgundy sm:left-[40%]"
                     aria-hidden
                   />
 
-                  {/* Icon + Title (right) */}
-                  <RevealOnScroll direction="right" delay={Math.min(i * 0.05 + 0.04, 0.3)} className="flex items-center gap-3 pl-5 sm:gap-3.5 sm:pl-8">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#b8904d]/40 bg-[#fffcf7]/90 text-[#5c1a2e] shadow-sm sm:h-10 sm:w-10">
-                      <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden />
+                  <RevealOnScroll
+                    direction="right"
+                    delay={Math.min(i * 0.05 + 0.04, 0.3)}
+                    className="flex items-center gap-3 pl-5 sm:gap-4 sm:pl-8"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold-light/45 bg-surface-card text-gold-light shadow-sm sm:h-11 sm:w-11">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden />
                     </span>
-                    <span className="font-serif text-[16px] font-medium leading-snug text-[#4a1723] sm:text-lg">
+                    <span className="font-serif text-[17.5px] font-medium leading-snug text-cream sm:text-[20px]">
                       {item.title}
                     </span>
                   </RevealOnScroll>

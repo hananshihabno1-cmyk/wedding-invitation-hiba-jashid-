@@ -7,9 +7,9 @@ function seededRand(seed) {
 }
 
 /**
- * Whisper-light warm gold shimmer motes drifting subtly over the cream canvas.
+ * Subtle warm champagne-gold dust motes drifting softly over royal burgundy bands.
  */
-export default function SubtleParticles({ count = 12 }) {
+export default function SubtleParticles({ count = 10 }) {
   const prefersReducedMotion = useReducedMotion();
 
   const particles = useMemo(
@@ -18,8 +18,8 @@ export default function SubtleParticles({ count = 12 }) {
         id: i,
         left: `${6 + seededRand(i + 1) * 88}%`,
         top: `${4 + seededRand(i + 21) * 92}%`,
-        size: 2.5 + seededRand(i + 41) * 3,
-        duration: 14 + seededRand(i + 61) * 14,
+        size: 2.5 + seededRand(i + 41) * 2.5,
+        duration: 16 + seededRand(i + 61) * 14,
         delay: seededRand(i + 81) * 6,
       })),
     [count],
@@ -42,9 +42,9 @@ export default function SubtleParticles({ count = 12 }) {
             width: p.size,
             height: p.size,
             background:
-              'radial-gradient(circle, rgba(184,144,77,0.42) 0%, rgba(184,144,77,0) 72%)',
+              'radial-gradient(circle, rgba(212,175,106,0.45) 0%, rgba(212,175,106,0) 72%)',
           }}
-          animate={{ opacity: [0.15, 0.55, 0.15], y: [0, -14, 0] }}
+          animate={{ opacity: [0.1, 0.42, 0.1], y: [0, -14, 0] }}
           transition={{
             duration: p.duration,
             delay: p.delay,

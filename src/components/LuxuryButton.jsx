@@ -10,10 +10,8 @@ export default function LuxuryButton({
 }) {
   const styles =
     variant === 'outline'
-      ? 'border border-[#5c1a2e]/35 bg-[#fffcf7]/75 text-[#4a1723] hover:border-[#5c1a2e]/70 hover:bg-[#5c1a2e]/6'
-      : variant === 'dark'
-        ? 'border border-champagne/30 bg-wine/40 text-champagne hover:border-champagne/60 hover:bg-burgundy/30'
-        : 'border border-[#b8904d]/45 bg-[#5c1a2e] text-[#faf3eb] shadow-[0_6px_18px_rgba(74,23,35,0.24)] hover:bg-[#4a1723] hover:border-[#d4b06a]/70';
+      ? 'border border-gold-light/45 bg-surface-deep/60 text-cream hover:border-gold-light hover:bg-burgundy/60'
+      : 'border border-gold-light/70 bg-burgundy text-cream shadow-[0_8px_22px_rgba(13,8,9,0.45)] hover:bg-[#6f2239] hover:border-champagne';
 
   return (
     <motion.button
@@ -23,11 +21,11 @@ export default function LuxuryButton({
       whileTap={disabled ? undefined : { scale: 0.98 }}
       className={`
         inline-flex items-center justify-center gap-2
-        rounded-full px-7 py-3
-        font-serif text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.24em]
+        rounded-full px-7 py-3.5
+        font-serif text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.22em]
         transition-colors duration-300 cursor-pointer touch-manipulation
         disabled:opacity-55 disabled:cursor-not-allowed
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8904d]/60
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light/70
         ${styles}
         ${className}
       `}

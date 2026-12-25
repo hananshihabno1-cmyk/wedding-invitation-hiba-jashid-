@@ -4,7 +4,6 @@ import { Check, Loader2, Minus, Plus, Ticket, AlertCircle } from 'lucide-react';
 import RevealOnScroll from '../components/RevealOnScroll';
 import LuxuryButton from '../components/LuxuryButton';
 import TicketModal from '../components/TicketModal';
-import FloralDecor from '../components/FloralDecor';
 import { EASE_LUXURY, RSVP_CONFIG } from '../utils/constants';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -100,42 +99,40 @@ export default function RSVP() {
   return (
     <section
       id="rsvp"
-      className="relative w-full overflow-hidden bg-[#faf3eb] px-4 py-20 sm:px-6 sm:py-28"
+      className="relative w-full overflow-hidden bg-surface-deep px-4 py-22 sm:px-6 sm:py-28"
     >
-      <FloralDecor position="top-left" className="w-24 opacity-45 sm:w-36 sm:opacity-60" />
-
       <div className="relative z-10 mx-auto max-w-lg">
         <RevealOnScroll className="mb-10 text-center">
-          <p className="font-serif text-[11px] font-medium uppercase tracking-[0.34em] text-[#7c5347] sm:text-xs">
+          <p className="font-serif text-[12px] font-medium uppercase tracking-[0.32em] text-gold-light sm:text-[13px]">
             RSVP
           </p>
-          <h2 className="mt-2 font-script text-[clamp(2.5rem,10vw,3.5rem)] leading-tight text-[#4a1723]">
+          <h2 className="mt-2 font-script text-[clamp(2.9rem,12vw,4rem)] leading-tight text-cream">
             {RSVP_CONFIG.heading}
           </h2>
           <div
-            className="mx-auto mt-3 mb-4 h-px w-20 bg-gradient-to-r from-transparent via-[#b8904d]/75 to-transparent"
+            className="mx-auto mt-3 mb-4 h-px w-24 bg-gradient-to-r from-transparent via-gold-light/80 to-transparent"
             aria-hidden
           />
-          <p className="mx-auto max-w-md font-serif text-[15px] leading-relaxed text-[#6b3a3e] sm:text-base">
+          <p className="mx-auto max-w-md font-serif text-[16.5px] leading-relaxed text-champagne/92 sm:text-lg">
             {RSVP_CONFIG.supportingText}
           </p>
         </RevealOnScroll>
 
         <RevealOnScroll delay={0.12}>
-          <div className="relative rounded-2xl border border-[#b8904d]/40 bg-[#fffcf7]/90 px-5 py-7 shadow-[0_14px_38px_rgba(74,23,35,0.07)] sm:px-8 sm:py-9">
+          <div className="relative rounded-2xl border border-gold-light/38 bg-surface-card/80 px-5 py-8 shadow-[0_16px_42px_rgba(13,8,9,0.4)] sm:px-8 sm:py-10">
             <span
-              className="pointer-events-none absolute inset-1.5 rounded-[12px] border border-[#5c1a2e]/10"
+              className="pointer-events-none absolute inset-1.5 rounded-[12px] border border-gold-light/14"
               aria-hidden
             />
 
             <div className="relative z-10">
               {!isSupabaseConfigured && (
-                <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#b8904d]/45 bg-[#f6ece2] px-3.5 py-3 text-left text-[13px] leading-snug text-[#6b3a3e]">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b8904d]" aria-hidden />
+                <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-gold-light/40 bg-surface-deep/75 px-3.5 py-3 text-left text-[14px] leading-snug text-champagne">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold-light" aria-hidden />
                   <span>
                     Supabase backend is not configured. Add{' '}
-                    <code className="font-mono text-[11px]">VITE_SUPABASE_URL</code> and{' '}
-                    <code className="font-mono text-[11px]">VITE_SUPABASE_PUBLISHABLE_KEY</code> to
+                    <code className="font-mono text-[12px] text-cream">VITE_SUPABASE_URL</code> and{' '}
+                    <code className="font-mono text-[12px] text-cream">VITE_SUPABASE_PUBLISHABLE_KEY</code> to
                     enable RSVP submissions.
                   </span>
                 </div>
@@ -155,7 +152,7 @@ export default function RSVP() {
                   >
                     {/* First question */}
                     <div>
-                      <p className="mb-3 text-center font-serif text-lg font-semibold text-[#4a1723]">
+                      <p className="mb-3.5 text-center font-serif text-xl font-semibold text-cream">
                         Will you be joining us?
                       </p>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -167,10 +164,10 @@ export default function RSVP() {
                             setError('');
                           }}
                           aria-pressed={attending === true}
-                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-sm font-semibold uppercase tracking-[0.18em] transition touch-manipulation disabled:opacity-55 ${
+                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-[14px] font-semibold uppercase tracking-[0.16em] transition touch-manipulation disabled:opacity-55 ${
                             attending === true
-                              ? 'border-[#5c1a2e] bg-[#5c1a2e] text-[#faf3eb] shadow-md'
-                              : 'border-[#5c1a2e]/25 bg-[#faf3eb]/70 text-[#4a1723] hover:border-[#5c1a2e]/55'
+                              ? 'border-gold-light bg-burgundy text-cream shadow-[0_0_0_1px_rgba(212,175,106,0.5)]'
+                              : 'border-gold-light/32 bg-surface-deep/60 text-champagne hover:border-gold-light/70 hover:text-cream'
                           }`}
                         >
                           Joyfully Accept
@@ -183,10 +180,10 @@ export default function RSVP() {
                             setError('');
                           }}
                           aria-pressed={attending === false}
-                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-sm font-semibold uppercase tracking-[0.18em] transition touch-manipulation disabled:opacity-55 ${
+                          className={`cursor-pointer rounded-xl border px-4 py-3.5 font-serif text-[14px] font-semibold uppercase tracking-[0.16em] transition touch-manipulation disabled:opacity-55 ${
                             attending === false
-                              ? 'border-[#5c1a2e] bg-[#4a1723] text-[#faf3eb] shadow-md'
-                              : 'border-[#5c1a2e]/25 bg-[#faf3eb]/70 text-[#4a1723] hover:border-[#5c1a2e]/55'
+                              ? 'border-gold-light bg-burgundy text-cream shadow-[0_0_0_1px_rgba(212,175,106,0.5)]'
+                              : 'border-gold-light/32 bg-surface-deep/60 text-champagne hover:border-gold-light/70 hover:text-cream'
                           }`}
                         >
                           Regretfully Decline
@@ -208,7 +205,7 @@ export default function RSVP() {
                           <div>
                             <label
                               htmlFor="rsvp-name"
-                              className="mb-1.5 block font-serif text-xs font-semibold uppercase tracking-[0.22em] text-[#6b3a3e]"
+                              className="mb-1.5 block font-serif text-[12.5px] font-semibold uppercase tracking-[0.22em] text-gold-light"
                             >
                               Full Name *
                             </label>
@@ -229,7 +226,7 @@ export default function RSVP() {
                           <div>
                             <label
                               htmlFor="rsvp-members"
-                              className="mb-1.5 block font-serif text-xs font-semibold uppercase tracking-[0.22em] text-[#6b3a3e]"
+                              className="mb-1.5 block font-serif text-[12.5px] font-semibold uppercase tracking-[0.22em] text-gold-light"
                             >
                               Number of Members Attending *
                             </label>
@@ -239,9 +236,9 @@ export default function RSVP() {
                                 onClick={() => adjustMembers(-1)}
                                 disabled={submitting || memberCount <= 1}
                                 aria-label="Decrease member count"
-                                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#5c1a2e]/25 bg-[#faf3eb] text-[#4a1723] transition hover:border-[#5c1a2e]/60 disabled:opacity-40 touch-manipulation"
+                                className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gold-light/38 bg-surface-deep/75 text-cream transition hover:border-gold-light hover:bg-burgundy disabled:opacity-40 touch-manipulation"
                               >
-                                <Minus size={16} />
+                                <Minus size={17} />
                               </button>
                               <input
                                 id="rsvp-members"
@@ -269,9 +266,9 @@ export default function RSVP() {
                                 onClick={() => adjustMembers(1)}
                                 disabled={submitting || memberCount >= RSVP_CONFIG.maxMembers}
                                 aria-label="Increase member count"
-                                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#5c1a2e]/25 bg-[#faf3eb] text-[#4a1723] transition hover:border-[#5c1a2e]/60 disabled:opacity-40 touch-manipulation"
+                                className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gold-light/38 bg-surface-deep/75 text-cream transition hover:border-gold-light hover:bg-burgundy disabled:opacity-40 touch-manipulation"
                               >
-                                <Plus size={16} />
+                                <Plus size={17} />
                               </button>
                             </div>
                           </div>
@@ -290,7 +287,7 @@ export default function RSVP() {
                           <div>
                             <label
                               htmlFor="rsvp-decline-name"
-                              className="mb-1.5 block font-serif text-xs font-semibold uppercase tracking-[0.22em] text-[#6b3a3e]"
+                              className="mb-1.5 block font-serif text-[12.5px] font-semibold uppercase tracking-[0.22em] text-gold-light"
                             >
                               Full Name *
                             </label>
@@ -311,7 +308,7 @@ export default function RSVP() {
                           <div>
                             <label
                               htmlFor="rsvp-decline-msg"
-                              className="mb-1.5 block font-serif text-xs font-semibold uppercase tracking-[0.22em] text-[#6b3a3e]"
+                              className="mb-1.5 block font-serif text-[12.5px] font-semibold uppercase tracking-[0.22em] text-gold-light"
                             >
                               Reason / Message (Optional)
                             </label>
@@ -331,7 +328,7 @@ export default function RSVP() {
                     </AnimatePresence>
 
                     {error && (
-                      <p role="alert" className="text-center font-serif text-sm font-medium text-[#8a1c32]">
+                      <p role="alert" className="text-center font-serif text-[15px] font-medium text-[#f2b3a8]">
                         {error}
                       </p>
                     )}
@@ -368,18 +365,18 @@ export default function RSVP() {
                       initial={{ scale: 0.7, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ duration: 0.4, ease: EASE_LUXURY }}
-                      className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#b8904d]/50 bg-[#f1dfd6] text-[#5c1a2e]"
+                      className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-gold-light/70 bg-burgundy text-cream"
                     >
                       <Check className="h-5 w-5" strokeWidth={2} aria-hidden />
                     </motion.span>
 
-                    <h3 className="font-serif text-2xl font-semibold text-[#4a1723]">
+                    <h3 className="font-serif text-2xl font-semibold text-cream sm:text-3xl">
                       {savedRecord.attending
                         ? `Thank you, ${savedRecord.fullName}!`
                         : `We'll miss you, ${savedRecord.fullName}`}
                     </h3>
 
-                    <p className="font-serif text-[15px] leading-relaxed text-[#6b3a3e]">
+                    <p className="font-serif text-[16.5px] leading-relaxed text-champagne">
                       {savedRecord.attending
                         ? `Your RSVP has been confirmed for ${savedRecord.memberCount} ${
                             savedRecord.memberCount === 1 ? 'attendee' : 'attendees'
@@ -388,7 +385,7 @@ export default function RSVP() {
                     </p>
 
                     {savedRecord.attending && (
-                      <div className="inline-flex items-center gap-2 rounded-full border border-[#b8904d]/40 bg-[#f6ece2] px-4 py-1.5 font-serif text-xs font-semibold uppercase tracking-[0.2em] text-[#4a1723]">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-gold-light/55 bg-surface-deep/80 px-4 py-1.5 font-serif text-[13px] font-semibold uppercase tracking-[0.2em] text-gold-light">
                         Confirmed Attendees: {savedRecord.memberCount}
                       </div>
                     )}

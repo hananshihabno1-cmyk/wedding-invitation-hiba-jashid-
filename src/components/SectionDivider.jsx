@@ -6,11 +6,11 @@ const PATHS = {
 };
 
 /**
- * Lightweight SVG organic paper/wave transition between warm cream & blush bands.
+ * Subtle organic divider transitioning between deep royal wine & burgundy bands.
  */
 export default function SectionDivider({
-  from = '#faf3eb',
-  to = '#f1dfd6',
+  from = '#2b0f18',
+  to = '#3a1522',
   variant = 'soft',
   flip = false,
 }) {
@@ -23,7 +23,7 @@ export default function SectionDivider({
       <svg
         viewBox="0 0 1440 60"
         preserveAspectRatio="none"
-        className={`block h-8 w-full sm:h-11 ${flip ? '-scale-x-100' : ''}`}
+        className={`block h-7 w-full sm:h-10 ${flip ? '-scale-x-100' : ''}`}
       >
         <path d={PATHS[variant] || PATHS.soft} fill={to} />
       </svg>

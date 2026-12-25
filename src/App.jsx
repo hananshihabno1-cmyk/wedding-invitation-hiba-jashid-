@@ -12,6 +12,7 @@ import WishesWall from './sections/WishesWall';
 import Ending from './sections/Ending';
 import SubtleParticles from './components/SubtleParticles';
 import AudioControl from './components/AudioControl';
+import RsvpInfoButton from './components/RsvpInfoButton';
 import SectionDivider from './components/SectionDivider';
 import { useOpeningFlow } from './hooks/useOpeningFlow';
 import { useAmbientAudio } from './hooks/useAmbientAudio';
@@ -75,36 +76,36 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="parchment-canvas relative z-10 w-full overflow-x-clip"
+            className="royal-canvas relative z-10 w-full overflow-x-clip"
           >
             <SubtleParticles />
 
             <Hero visible={isComplete} sealTiming={sealTiming} />
-            <SectionDivider from="#faf3eb" to="#f1dfd6" variant="soft" />
+            <SectionDivider from="#2b0f18" to="#3a1522" variant="soft" />
 
             <CountdownSection />
-            <SectionDivider from="#f1dfd6" to="#faf3eb" variant="deckle" />
+            <SectionDivider from="#3a1522" to="#2b0f18" variant="deckle" />
 
             <Timeline />
-            <SectionDivider from="#faf3eb" to="#f1dfd6" variant="soft" flip />
+            <SectionDivider from="#2b0f18" to="#3a1522" variant="soft" flip />
 
             <Trailer
               onVideoPlay={pausePianoForVideo}
               onVideoStop={resumePianoAfterVideo}
             />
-            <SectionDivider from="#f1dfd6" to="#faf3eb" variant="arch" />
+            <SectionDivider from="#3a1522" to="#2b0f18" variant="arch" />
 
             <Venue />
-            <SectionDivider from="#faf3eb" to="#f1dfd6" variant="soft" />
+            <SectionDivider from="#2b0f18" to="#3a1522" variant="soft" />
 
             <Schedule />
-            <SectionDivider from="#f1dfd6" to="#faf3eb" variant="deckle" flip />
+            <SectionDivider from="#3a1522" to="#2b0f18" variant="deckle" flip />
 
             <RSVP />
-            <SectionDivider from="#faf3eb" to="#f3e4da" variant="soft" />
+            <SectionDivider from="#2b0f18" to="#3a1522" variant="soft" />
 
             <WishesWall />
-            <SectionDivider from="#f3e4da" to="#faf3eb" variant="arch" flip />
+            <SectionDivider from="#3a1522" to="#2b0f18" variant="arch" flip />
 
             <Ending />
           </motion.main>
@@ -112,6 +113,7 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
+        {isComplete && <RsvpInfoButton key="rsvp-info-btn" />}
         {isComplete && (
           <AudioControl key="audio-control" isMuted={isMuted} onToggle={toggleMute} />
         )}

@@ -13,7 +13,7 @@ export default function AudioControl({ isMuted, onToggle }) {
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.55, ease: EASE_LUXURY }}
-      className="fixed z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[#e6cda0]/45 bg-[#4a1723]/92 text-[#faf3eb] shadow-[0_6px_22px_rgba(48,14,22,0.35)] transition-colors duration-200 touch-manipulation hover:bg-[#5c1a2e] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b8904d]/70"
+      className="fixed z-40 flex h-11 w-11 items-center justify-center rounded-full border border-gold-light/70 bg-burgundy/95 text-cream shadow-[0_6px_22px_rgba(13,8,9,0.55)] transition-colors duration-200 touch-manipulation hover:bg-[#6f2239] hover:border-champagne active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light/80"
       style={{
         bottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))',
         right: 'calc(1.25rem + env(safe-area-inset-right, 0px))',

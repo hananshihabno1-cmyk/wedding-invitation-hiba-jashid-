@@ -6,18 +6,18 @@ export default function CountdownSection() {
   return (
     <section
       id="countdown"
-      className="relative w-full bg-[#f1dfd6] px-4 py-20 text-center sm:px-6 sm:py-24"
+      className="relative w-full bg-surface-burgundy px-4 py-22 text-center sm:px-6 sm:py-28"
     >
-      <div className="mx-auto max-w-lg">
+      <div className="mx-auto max-w-xl">
         <RevealOnScroll>
-          <p className="font-serif text-[11px] font-medium uppercase tracking-[0.34em] text-[#7c5347] sm:text-xs">
+          <p className="font-serif text-[12px] font-medium uppercase tracking-[0.32em] text-gold-light sm:text-[13px]">
             {WEDDING_DISPLAY.shortDate}
           </p>
-          <h2 className="mt-2 font-script text-[clamp(2.5rem,10vw,3.4rem)] leading-tight text-[#4a1723]">
+          <h2 className="mt-2 font-script text-[clamp(2.9rem,12vw,4.2rem)] leading-tight text-cream">
             Wedding begins in
           </h2>
           <div
-            className="mx-auto mt-3 mb-9 h-px w-20 bg-gradient-to-r from-transparent via-[#b8904d]/70 to-transparent"
+            className="mx-auto mt-3 mb-10 h-px w-24 bg-gradient-to-r from-transparent via-gold-light/80 to-transparent"
             aria-hidden
           />
         </RevealOnScroll>
@@ -27,7 +27,7 @@ export default function CountdownSection() {
         </RevealOnScroll>
 
         <RevealOnScroll delay={0.22}>
-          <p className="mt-6 font-serif text-sm italic text-[#6b3a3e]/85 sm:text-base">
+          <p className="mt-7 font-serif text-base italic text-champagne/90 sm:text-lg">
             {WEDDING_DISPLAY.day}, {WEDDING_DISPLAY.dateFull} &middot; {WEDDING_DISPLAY.time}
           </p>
         </RevealOnScroll>

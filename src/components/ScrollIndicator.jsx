@@ -1,26 +1,59 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
 
-export default function ScrollIndicator({ className = '' }) {
+export default function ScrollIndicator({ className = '', onClick }) {
   const prefersReducedMotion = useReducedMotion();
 
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+      return;
+    }
+    const target = document.getElementById('countdown');
+    target?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  };
+
   return (
-    <div
-      className={`pointer-events-none flex flex-col items-center gap-1 select-none ${className}`}
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label="Scroll down to wedding countdown"
+      className={`group mx-auto flex cursor-pointer flex-col items-center gap-1.5 rounded-full px-5 py-2 select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light/70 ${className}`}
     >
-      <span className="font-script text-xl sm:text-2xl text-[#6b3a3e]/85 leading-none">
-        Scroll down
+      <span className="font-serif text-[11px] font-semibold uppercase tracking-[0.32em] text-champagne/90 transition-colors duration-300 group-hover:text-cream sm:text-[12px]">
+        Scroll
       </span>
-      <motion.div
+
+      <motion.span
         animate={prefersReducedMotion ? undefined : { y: [0, 5, 0] }}
-        transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+        transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut' }}
+        className="flex flex-col items-center"
+        aria-hidden
       >
-        <ChevronDown
-          className="h-4 w-4 text-[#8c5a4f]/75"
-          strokeWidth={1.5}
-          aria-hidden
-        />
-      </motion.div>
-    </div>
+        <svg
+          width="18"
+          height="24"
+          viewBox="0 0 18 24"
+          fill="none"
+          className="text-gold-light transition-colors duration-300 group-hover:text-cream"
+        >
+          <line
+            x1="9"
+            y1="1"
+            x2="9"
+            y2="20"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          <path
+            d="M3.5 15.5L9 21L14.5 15.5"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </motion.span>
+    </button>
   );
 }
