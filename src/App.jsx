@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Opening from './sections/Opening';
 import Hero from './sections/Hero';
@@ -6,12 +6,13 @@ import CountdownSection from './sections/CountdownSection';
 import Timeline from './sections/Timeline';
 import Trailer from './sections/Trailer';
 import Venue from './sections/Venue';
+import Schedule from './sections/Schedule';
 import RSVP from './sections/RSVP';
 import WishesWall from './sections/WishesWall';
 import Ending from './sections/Ending';
-import ScrollIndicator from './components/ScrollIndicator';
 import SubtleParticles from './components/SubtleParticles';
 import AudioControl from './components/AudioControl';
+import SectionDivider from './components/SectionDivider';
 import { useOpeningFlow } from './hooks/useOpeningFlow';
 import { useAmbientAudio } from './hooks/useAmbientAudio';
 
@@ -25,10 +26,15 @@ export default function App() {
     isComplete,
   } = useOpeningFlow();
 
-  const { startFromGesture, markOpeningComplete, isMuted, toggleMute } =
-    useAmbientAudio();
-  const [showScrollHint, setShowScrollHint] = useState(false);
-  const [hasScrolled, setHasScrolled] = useState(false);
+  const {
+    startFromGesture,
+    markOpeningComplete,
+    pausePianoForVideo,
+    resumePianoAfterVideo,
+    sealTiming,
+    isMuted,
+    toggleMute,
+  } = useAmbientAudio();
 
   useEffect(() => {
     document.body.classList.toggle('opening-locked', !isComplete);
@@ -37,23 +43,8 @@ export default function App() {
 
   useEffect(() => {
     if (!isComplete) return;
-    setShowScrollHint(true);
     markOpeningComplete();
   }, [isComplete, markOpeningComplete]);
-
-  useEffect(() => {
-    if (!showScrollHint || hasScrolled) return;
-
-    const onScroll = () => {
-      if (window.scrollY > 24) {
-        setHasScrolled(true);
-        setShowScrollHint(false);
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [showScrollHint, hasScrolled]);
 
   const handleSealTap = useCallback(() => {
     begin();
@@ -71,8 +62,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-[100dvh] luxury-gradient">
-      {isComplete && <SubtleParticles />}
-
+      {/* Preserved dark candlelit envelope opening — completely untouched */}
       <Opening
         phase={phase}
         onSealTap={handleSealTap}
@@ -84,26 +74,41 @@ export default function App() {
           <motion.main
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10"
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="parchment-canvas relative z-10 w-full overflow-x-clip"
           >
-            <Hero visible={isComplete} />
+            <SubtleParticles />
 
-            <div>
-              <CountdownSection />
-              <Timeline />
-              <Trailer />
-              <Venue />
-              <RSVP />
-              <WishesWall />
-              <Ending />
-            </div>
+            <Hero visible={isComplete} sealTiming={sealTiming} />
+            <SectionDivider from="#faf3eb" to="#f1dfd6" variant="soft" />
+
+            <CountdownSection />
+            <SectionDivider from="#f1dfd6" to="#faf3eb" variant="deckle" />
+
+            <Timeline />
+            <SectionDivider from="#faf3eb" to="#f1dfd6" variant="soft" flip />
+
+            <Trailer
+              onVideoPlay={pausePianoForVideo}
+              onVideoStop={resumePianoAfterVideo}
+            />
+            <SectionDivider from="#f1dfd6" to="#faf3eb" variant="arch" />
+
+            <Venue />
+            <SectionDivider from="#faf3eb" to="#f1dfd6" variant="soft" />
+
+            <Schedule />
+            <SectionDivider from="#f1dfd6" to="#faf3eb" variant="deckle" flip />
+
+            <RSVP />
+            <SectionDivider from="#faf3eb" to="#f3e4da" variant="soft" />
+
+            <WishesWall />
+            <SectionDivider from="#f3e4da" to="#faf3eb" variant="arch" flip />
+
+            <Ending />
           </motion.main>
         )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showScrollHint && !hasScrolled && <ScrollIndicator key="scroll-hint" />}
       </AnimatePresence>
 
       <AnimatePresence>

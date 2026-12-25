@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ASSETS } from '../utils/constants';
+import { ASSETS, SEAL_OPEN_FALLBACK_SEC } from '../utils/constants';
 
 const PIANO_VOLUME = 0.35;
 const PIANO_FADE_IN_SEC = 2.4;
+const PIANO_RESUME_FADE_SEC = 0.75;
+const PIANO_PAUSE_FADE_SEC = 0.28;
 const SEAL_VOLUME = 0.75;
 const MUTE_RAMP_SEC = 0.08;
 
@@ -35,16 +37,20 @@ function unlockAudioContext(ctx) {
 }
 
 /**
- * Strict 3-stage audio architecture:
+ * Strict 3-stage audio architecture + video pause/resume sync:
  * - Stage A (initial screen): no audio plays, no autoplay.
  * - Stage B (seal tap): unlock AudioContext synchronously & play seal-open.mp3 immediately.
  * - Stage C (after opening completes AND seal-open.mp3 ends/fails): start piano.mp3 once, looped continuously.
+ * - Exposes read-only sealTiming so Hero reveal synchronizes to seal-open.mp3 without duplicate playback.
+ * - Exposes pausePianoForVideo / resumePianoAfterVideo without overriding manual mute state.
  */
 export function useAmbientAudio() {
   const [isMuted, setIsMuted] = useState(false);
+  const [sealTiming, setSealTiming] = useState(null);
 
   const mountedRef = useRef(true);
   const mutedRef = useRef(false);
+  const videoPausedRef = useRef(false);
   const startedGestureRef = useRef(false);
   const sealDoneRef = useRef(false);
   const openingCompleteRef = useRef(false);
@@ -58,6 +64,10 @@ export function useAmbientAudio() {
   const pianoBufferRef = useRef(null);
   const sealBufferRef = useRef(null);
   const pianoSourceRef = useRef(null);
+  const pianoGainRef = useRef(null);
+  const pianoOffsetSecRef = useRef(0);
+  const pianoStartedAtCtxRef = useRef(null);
+  const pianoPauseTimerRef = useRef(null);
   const sealSourceRef = useRef(null);
   const abortRef = useRef(null);
 
@@ -72,6 +82,10 @@ export function useAmbientAudio() {
     if (fadeIntervalRef.current !== null) {
       clearInterval(fadeIntervalRef.current);
       fadeIntervalRef.current = null;
+    }
+    if (pianoPauseTimerRef.current !== null) {
+      clearTimeout(pianoPauseTimerRef.current);
+      pianoPauseTimerRef.current = null;
     }
     const sealEl = sealElRef.current;
     if (sealEl) {
@@ -137,6 +151,7 @@ export function useAmbientAudio() {
         const ctx = ctxRef.current;
         ctxRef.current = null;
         masterGainRef.current = null;
+        pianoGainRef.current = null;
         ctx.close?.().catch(() => {});
       }
       if (pianoElRef.current) {
@@ -168,15 +183,23 @@ export function useAmbientAudio() {
     return decoded;
   }, []);
 
-  const startHtmlPianoFallback = useCallback(() => {
-    if (!mountedRef.current || pianoElRef.current) return;
-    const audio = new Audio(ASSETS.piano);
-    audio.setAttribute('playsinline', '');
-    audio.preload = 'auto';
-    audio.loop = true;
-    audio.muted = mutedRef.current;
-    audio.volume = 0;
-    pianoElRef.current = audio;
+  const startHtmlPianoFallback = useCallback((resumeOnly = false) => {
+    if (!mountedRef.current) return;
+    if (videoPausedRef.current) return;
+
+    let audio = pianoElRef.current;
+    if (!audio) {
+      if (resumeOnly) return;
+      audio = new Audio(ASSETS.piano);
+      audio.setAttribute('playsinline', '');
+      audio.preload = 'auto';
+      audio.loop = true;
+      audio.muted = mutedRef.current;
+      audio.volume = 0;
+      pianoElRef.current = audio;
+    } else {
+      audio.muted = mutedRef.current;
+    }
 
     audio.play().catch(() => {});
 
@@ -187,7 +210,7 @@ export function useAmbientAudio() {
 
     fadeIntervalRef.current = setInterval(() => {
       const current = pianoElRef.current;
-      if (!current || !mountedRef.current) {
+      if (!current || !mountedRef.current || videoPausedRef.current) {
         if (fadeIntervalRef.current !== null) {
           clearInterval(fadeIntervalRef.current);
           fadeIntervalRef.current = null;
@@ -195,34 +218,52 @@ export function useAmbientAudio() {
         return;
       }
       if (current.volume < PIANO_VOLUME) {
-        current.volume = Math.min(PIANO_VOLUME, current.volume + 0.02);
+        current.volume = Math.min(PIANO_VOLUME, current.volume + 0.025);
       } else if (fadeIntervalRef.current !== null) {
         clearInterval(fadeIntervalRef.current);
         fadeIntervalRef.current = null;
       }
-    }, 120);
+    }, 100);
   }, []);
 
-  const playPianoWithWebAudio = useCallback((ctx, buffer) => {
-    if (!mountedRef.current || !ctx || !buffer || pianoSourceRef.current) return;
-    const master = masterGainRef.current || ctx.destination;
-    const gain = ctx.createGain();
-    const now = ctx.currentTime;
+  const playPianoWithWebAudio = useCallback(
+    (ctx, buffer, offsetSec = 0, fadeSec = PIANO_FADE_IN_SEC) => {
+      if (
+        !mountedRef.current ||
+        !ctx ||
+        !buffer ||
+        pianoSourceRef.current ||
+        videoPausedRef.current
+      ) {
+        return;
+      }
+      const master = masterGainRef.current || ctx.destination;
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(PIANO_VOLUME, now + PIANO_FADE_IN_SEC);
-    gain.connect(master);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(PIANO_VOLUME, now + fadeSec);
+      gain.connect(master);
 
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    source.connect(gain);
-    source.onended = () => {
-      if (pianoSourceRef.current === source) pianoSourceRef.current = null;
-    };
-    pianoSourceRef.current = source;
-    source.start(0);
-  }, []);
+      const safeOffset = buffer.duration > 0 ? offsetSec % buffer.duration : 0;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(gain);
+      source.onended = () => {
+        if (pianoSourceRef.current === source) {
+          pianoSourceRef.current = null;
+          pianoGainRef.current = null;
+        }
+      };
+
+      pianoGainRef.current = gain;
+      pianoSourceRef.current = source;
+      pianoStartedAtCtxRef.current = now - safeOffset;
+      source.start(0, safeOffset);
+    },
+    [],
+  );
 
   const maybeStartPiano = useCallback(() => {
     if (
@@ -235,10 +276,11 @@ export function useAmbientAudio() {
     }
 
     pianoStartedRef.current = true;
-    const ctx = ctxRef.current;
+    if (videoPausedRef.current) return;
 
+    const ctx = ctxRef.current;
     if (!ctx) {
-      startHtmlPianoFallback();
+      startHtmlPianoFallback(false);
       return;
     }
 
@@ -247,18 +289,32 @@ export function useAmbientAudio() {
     }
 
     if (pianoBufferRef.current) {
-      playPianoWithWebAudio(ctx, pianoBufferRef.current);
+      playPianoWithWebAudio(
+        ctx,
+        pianoBufferRef.current,
+        pianoOffsetSecRef.current,
+        PIANO_FADE_IN_SEC,
+      );
       return;
     }
 
     decodeTrack(ctx, ASSETS.piano, pianoRawRef, pianoBufferRef)
       .then((buffer) => {
-        if (!mountedRef.current || !ctxRef.current) return;
-        playPianoWithWebAudio(ctxRef.current, buffer);
+        if (!mountedRef.current || !ctxRef.current || videoPausedRef.current) return;
+        playPianoWithWebAudio(
+          ctxRef.current,
+          buffer,
+          pianoOffsetSecRef.current,
+          PIANO_FADE_IN_SEC,
+        );
       })
       .catch(() => {
-        if (mountedRef.current && !pianoSourceRef.current) {
-          startHtmlPianoFallback();
+        if (
+          mountedRef.current &&
+          !pianoSourceRef.current &&
+          !videoPausedRef.current
+        ) {
+          startHtmlPianoFallback(false);
         }
       });
   }, [decodeTrack, playPianoWithWebAudio, startHtmlPianoFallback]);
@@ -299,6 +355,11 @@ export function useAmbientAudio() {
     seal.addEventListener('ended', handleDone);
     seal.addEventListener('error', handleDone);
 
+    setSealTiming({
+      durationSec: SEAL_OPEN_FALLBACK_SEC,
+      startedAtMs: performance.now(),
+    });
+
     const pending = seal.play();
     if (pending && typeof pending.catch === 'function') {
       pending.catch(handleDone);
@@ -308,6 +369,8 @@ export function useAmbientAudio() {
   const startFromGesture = useCallback(() => {
     if (startedGestureRef.current) return;
     startedGestureRef.current = true;
+
+    const gestureStartMs = performance.now();
 
     // 1. Unlock Web Audio synchronously within the original tap gesture (iOS Safari)
     const AudioCtx = getAudioContextClass();
@@ -332,6 +395,11 @@ export function useAmbientAudio() {
     }
 
     unlockAudioContext(ctx);
+    // Publish immediate initial estimate so Hero timeline never stalls while decoding
+    setSealTiming({
+      durationSec: SEAL_OPEN_FALLBACK_SEC,
+      startedAtMs: gestureStartMs,
+    });
 
     // 2. Stage B: Play seal-open.mp3 immediately (do NOT start piano.mp3 here)
     decodeTrack(ctx, ASSETS.sealOpenSound, sealRawRef, sealBufferRef)
@@ -351,6 +419,12 @@ export function useAmbientAudio() {
           if (sealSourceRef.current === source) sealSourceRef.current = null;
           markSealFinished();
         };
+
+        setSealTiming({
+          durationSec: buffer.duration || SEAL_OPEN_FALLBACK_SEC,
+          startedAtMs: performance.now(),
+        });
+
         sealSourceRef.current = source;
         source.start(0);
       })
@@ -371,6 +445,97 @@ export function useAmbientAudio() {
     openingCompleteRef.current = true;
     maybeStartPiano();
   }, [maybeStartPiano]);
+
+  const pausePianoForVideo = useCallback(() => {
+    videoPausedRef.current = true;
+
+    if (pianoPauseTimerRef.current !== null) {
+      clearTimeout(pianoPauseTimerRef.current);
+      pianoPauseTimerRef.current = null;
+    }
+
+    const ctx = ctxRef.current;
+    const source = pianoSourceRef.current;
+    const gain = pianoGainRef.current;
+    if (ctx && source && gain) {
+      const now = ctx.currentTime;
+      if (pianoStartedAtCtxRef.current !== null) {
+        pianoOffsetSecRef.current = Math.max(0, now - pianoStartedAtCtxRef.current);
+      }
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+      gain.gain.linearRampToValueAtTime(0.0001, now + PIANO_PAUSE_FADE_SEC);
+
+      pianoPauseTimerRef.current = setTimeout(() => {
+        pianoPauseTimerRef.current = null;
+        if (!videoPausedRef.current || pianoSourceRef.current !== source) return;
+        source.onended = null;
+        try {
+          source.stop();
+        } catch {
+          // Already stopped
+        }
+        pianoSourceRef.current = null;
+        pianoGainRef.current = null;
+      }, PIANO_PAUSE_FADE_SEC * 1000 + 30);
+    }
+
+    if (pianoElRef.current) {
+      if (fadeIntervalRef.current !== null) {
+        clearInterval(fadeIntervalRef.current);
+        fadeIntervalRef.current = null;
+      }
+      pianoElRef.current.pause();
+    }
+  }, []);
+
+  const resumePianoAfterVideo = useCallback(() => {
+    if (!videoPausedRef.current) return;
+    videoPausedRef.current = false;
+
+    if (pianoPauseTimerRef.current !== null) {
+      clearTimeout(pianoPauseTimerRef.current);
+      pianoPauseTimerRef.current = null;
+    }
+
+    // Wait until Stage C is actually eligible (never overlap seal-open.mp3)
+    if (!openingCompleteRef.current || !sealDoneRef.current) return;
+
+    // Never override manual mute — keep mutedRef intact if user muted piano
+    const ctx = ctxRef.current;
+    if (ctx && pianoBufferRef.current) {
+      if (pianoSourceRef.current && pianoGainRef.current) {
+        const now = ctx.currentTime;
+        pianoGainRef.current.gain.cancelScheduledValues(now);
+        pianoGainRef.current.gain.setValueAtTime(
+          Math.max(0.0001, pianoGainRef.current.gain.value),
+          now,
+        );
+        pianoGainRef.current.gain.linearRampToValueAtTime(
+          PIANO_VOLUME,
+          now + PIANO_RESUME_FADE_SEC,
+        );
+      } else {
+        if (ctx.state === 'suspended' && !mutedRef.current) {
+          ctx.resume().catch(() => {});
+        }
+        playPianoWithWebAudio(
+          ctx,
+          pianoBufferRef.current,
+          pianoOffsetSecRef.current,
+          PIANO_RESUME_FADE_SEC,
+        );
+      }
+      return;
+    }
+
+    if (pianoElRef.current) {
+      pianoElRef.current.muted = mutedRef.current;
+      startHtmlPianoFallback(true);
+    } else if (!pianoStartedRef.current) {
+      maybeStartPiano();
+    }
+  }, [maybeStartPiano, playPianoWithWebAudio, startHtmlPianoFallback]);
 
   const toggleMute = useCallback(() => {
     const nextMuted = !mutedRef.current;
@@ -393,6 +558,13 @@ export function useAmbientAudio() {
     if (sealElRef.current) sealElRef.current.muted = nextMuted;
   }, []);
 
-  return { startFromGesture, markOpeningComplete, isMuted, toggleMute };
+  return {
+    startFromGesture,
+    markOpeningComplete,
+    pausePianoForVideo,
+    resumePianoAfterVideo,
+    sealTiming,
+    isMuted,
+    toggleMute,
+  };
 }
-

@@ -1,20 +1,35 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { EASE_LUXURY } from '../utils/constants';
+
+const DIRECTION_OFFSETS = {
+  up: { x: 0, y: 26 },
+  down: { x: 0, y: -22 },
+  left: { x: -24, y: 0 },
+  right: { x: 24, y: 0 },
+  none: { x: 0, y: 0 },
+};
 
 export default function RevealOnScroll({
   children,
   className = '',
   delay = 0,
+  duration = 0.85,
+  direction = 'up',
+  amount = 0.16,
 }) {
+  const prefersReducedMotion = useReducedMotion();
+  const offset = DIRECTION_OFFSETS[direction] || DIRECTION_OFFSETS.up;
+
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2, margin: '-40px' }}
+      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, ...offset }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount, margin: '-36px' }}
       transition={{
-        duration: 0.9,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
+        duration: prefersReducedMotion ? 0.35 : duration,
+        delay: prefersReducedMotion ? 0 : delay,
+        ease: EASE_LUXURY,
       }}
     >
       {children}
@@ -27,13 +42,19 @@ export function RevealLine({
   className = '',
   delay = 0,
 }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <motion.p
       className={className}
-      initial={{ opacity: 0, y: 16 }}
+      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.5 }}
-      transition={{ duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{
+        duration: prefersReducedMotion ? 0.3 : 0.72,
+        delay: prefersReducedMotion ? 0 : delay,
+        ease: EASE_LUXURY,
+      }}
     >
       {children}
     </motion.p>

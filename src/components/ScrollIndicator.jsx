@@ -1,24 +1,26 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 
-export default function ScrollIndicator() {
+export default function ScrollIndicator({ className = '' }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <motion.div
-      className="fixed bottom-8 left-1/2 z-40 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 12 }}
-      transition={{ duration: 0.6 }}
+    <div
+      className={`pointer-events-none flex flex-col items-center gap-1 select-none ${className}`}
     >
-      <span className="text-[10px] tracking-[0.35em] uppercase text-champagne/50 font-serif">
-        Scroll
+      <span className="font-script text-xl sm:text-2xl text-[#6b3a3e]/85 leading-none">
+        Scroll down
       </span>
       <motion.div
-        animate={{ y: [0, 6, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        animate={prefersReducedMotion ? undefined : { y: [0, 5, 0] }}
+        transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <ChevronDown className="w-5 h-5 text-champagne/40" strokeWidth={1} />
+        <ChevronDown
+          className="h-4 w-4 text-[#8c5a4f]/75"
+          strokeWidth={1.5}
+          aria-hidden
+        />
       </motion.div>
-    </motion.div>
+    </div>
   );
 }
